@@ -229,7 +229,7 @@ See [docs/benchmark.md](docs/benchmark.md) for full measured results and methodo
 
 ```text
 AgentOS/
-├── assets/                 # Original SVG logo, icon, and banner
+├── assets/                 # Official AgentOS logo, icon, and hero banner
 ├── docs/                   # User guides, architecture, policies, API reference
 ├── examples/               # Runnable offline examples (quickstart.py, custom_source.py)
 ├── src/agentos/            # Core SDK package (models, policy, sources, optimizer, cli, eval)
@@ -244,10 +244,28 @@ AgentOS/
 
 ---
 
-## Contributing & License
+## Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for local dev setup (`pip install -e ".[dev]"`), test/lint commands (`ruff`, `mypy`, `pytest`), and ground rules.
+Contributions are welcome — including first-time open-source and WOCS contributors!
+
+### Where to Start
+
+1. **Read the architecture & quickstart:** Start with [Quickstart](docs/quickstart.md) and [Architecture](docs/architecture.md) to understand the `plan → govern → retrieve → dedupe → optimize → render` pipeline.
+2. **Set up locally:** Fork and clone the repo, install dev tools (`pip install -e ".[dev]"`), and run `pytest` and `python examples/quickstart.py`.
+3. **Explore the codebase:** Core logic lives in `src/agentos/` (`core.py`, `policy.py`, `sources.py`, `optimizer.py`) and tests live in `tests/`.
+4. **Read the contributor guide:** Follow [CONTRIBUTING.md](CONTRIBUTING.md) for code style (`ruff`, `mypy`), testing rules, and pull request steps.
+
+### Finding & Claiming Issues
+
+- Browse available tasks on [GitHub Issues](https://github.com/aspathak2705/AgentOS/issues).
+- Look for **`good first issue`** or **`help wanted`** labels for beginner-friendly tasks (source adapters, policy edge-case tests, documentation improvements, and benchmark tasks).
+- Comment on an issue to request assignment before opening a PR so work isn't duplicated.
+- Found a security vulnerability? Do **not** open a public issue — see [SECURITY.md](SECURITY.md).
+
+---
+
+## License & Maintainer
 
 **License:** AgentOS is licensed under the **Apache License, Version 2.0**. See [LICENSE](LICENSE) for full terms, including permissions for commercial use, modification, and redistribution subject to notice, attribution, and patent provisions.
 
-**Maintainer:** [@aspathak2705](https://github.com/aspathak2705) · [Issues](https://github.com/aspathak2705/AgentOS/issues) · [Security Policy](SECURITY.md)
+**Maintainer:** [@aspathak2705](https://github.com/aspathak2705) · [Issues](https://github.com/aspathak2705/AgentOS/issues) · [Contributing](CONTRIBUTING.md) · [Security Policy](SECURITY.md)
