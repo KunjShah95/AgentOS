@@ -61,9 +61,9 @@ Pydantic model (`extra="forbid"`):
 
 * `name: str`
 * `when: dict[str, str | list[str]] = {}` (only `"task_type"` supported)
-* `allow_sources: list[str] = []` (globs)
+* `allow_sources: list[str] | None = None` (globs; `None` = no allow list, `[]` = allow nothing)
 * `deny_sources: list[str] = []` (globs)
-* `allow_labels: list[str] = []` (globs)
+* `allow_labels: list[str] | None = None` (globs; `None` = no allow list, `[]` = allow nothing)
 * `deny_labels: list[str] = []` (globs)
 * `deny_patterns: list[str] = []` (regexes)
 * `redact_patterns: list[str] = []` (regexes replaced with `"[REDACTED]"`)

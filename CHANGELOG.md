@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* **Behavior change:** an explicit empty `allow_sources` or `allow_labels` in `ContextPolicy` now
+  allows nothing. It used to be ignored. Both fields now default to `None` (no allow list).
+
 ## 0.1.0 (2026-12-12)
 
 First release (alpha).
