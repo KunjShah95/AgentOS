@@ -102,6 +102,13 @@ def test_planner_classifies_and_prefers_sources(logs):
     assert RuleBasedPlanner().plan("hello there", [logs]).task_type == "general"
 
 
+def test_planner_keywords_ignore_case():
+    planner = RuleBasedPlanner(rules=[TaskRule("sla_breach", ("SLA", "Page Duty"))])
+    assert planner.plan("why was the SLA missed?", []).task_type == "sla_breach"
+    assert planner.plan("who is on page duty?", []).task_type == "sla_breach"
+    assert planner.plan("translate this text", []).task_type == "general"
+
+
 def test_explicit_task_type_wins_over_classification(logs):
     r = AgentOS().prepare_context("why did the deploy crash?", [logs], task_type="how_to")
     assert r.plan.task_type == "how_to"
@@ -308,10 +315,3 @@ def test_empty_query_and_empty_sources_and_unicode():
     assert AgentOS().prepare_context("payment", []).items == []
     res = AgentOS().prepare_context("payment", [s])
     assert len(res.items) == 1 and "🚀" in res.context
-
-
-def test_planner_keywords_ignore_case():
-    planner = RuleBasedPlanner(rules=[TaskRule("sla_breach", ("SLA", "Page Duty"))])
-    assert planner.plan("why was the SLA missed?", []).task_type == "sla_breach"
-    assert planner.plan("who is on page duty?", []).task_type == "sla_breach"
-    assert planner.plan("translate this text", []).task_type == "general"
