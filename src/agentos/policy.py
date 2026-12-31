@@ -50,16 +50,17 @@ class ContextPolicy(BaseModel):
     ``when`` selects the policy by task type, e.g. ``{"task_type": "incident_investigation"}``
     or ``{"task_type": ["a", "b"]}``. An empty ``when`` matches every task.
 
-    Source and label rules accept shell-style globs (``"logs_*"``).
+    Source and label rules accept shell-style globs (``"logs_*"``). An allow list of ``None``
+    means there is no allow list. An empty one allows nothing.
     """
 
     model_config = ConfigDict(extra="forbid")
 
     name: str
     when: dict[str, str | list[str]] = Field(default_factory=dict)
-    allow_sources: list[str] = Field(default_factory=list)
+    allow_sources: list[str] | None = None
     deny_sources: list[str] = Field(default_factory=list)
-    allow_labels: list[str] = Field(default_factory=list)
+    allow_labels: list[str] | None = None
     deny_labels: list[str] = Field(default_factory=list)
     deny_patterns: list[str] = Field(default_factory=list)
     redact_patterns: list[str] = Field(default_factory=list)
@@ -143,6 +144,11 @@ def load_policy(path: str | Path) -> list[ContextPolicy]:
         data = [data]
     if not isinstance(data, list) or not data:
         raise PolicyError(f"{p}: expected a policy, a list of policies, or {{'policies': [...]}}")
+    for entry in data:
+        for key in ("allow_sources", "allow_labels"):
+            # A key left blank in YAML is null. Do not read an unfinished allow list as "no limit".
+            if isinstance(entry, dict) and key in entry and entry[key] is None:
+                raise PolicyError(f"{p}: {key} must be a list; remove the key for no allow list")
     try:
         return [ContextPolicy.model_validate(entry) for entry in data]
     except ValueError as exc:
@@ -180,8 +186,12 @@ class EffectivePolicy:
             (p.name, pat, re.compile(pat)) for p in policies for pat in p.deny_patterns
         ]
         self._redact = [(p.name, re.compile(pat)) for p in policies for pat in p.redact_patterns]
-        self._allow_source_groups = [(p.name, p.allow_sources) for p in policies if p.allow_sources]
-        self._allow_label_groups = [(p.name, p.allow_labels) for p in policies if p.allow_labels]
+        self._allow_source_groups = [
+            (p.name, p.allow_sources) for p in policies if p.allow_sources is not None
+        ]
+        self._allow_label_groups = [
+            (p.name, p.allow_labels) for p in policies if p.allow_labels is not None
+        ]
         ages = [p.max_age_days for p in policies if p.max_age_days is not None]
         self.max_age_days = min(ages) if ages else None
         caps = [p.max_context_tokens for p in policies if p.max_context_tokens is not None]

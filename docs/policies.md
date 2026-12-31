@@ -9,9 +9,9 @@ selection is re-checked afterwards.
 |---|---|
 | `name` | required, shown in the trace |
 | `when` | `{"task_type": "x"}` or `{"task_type": ["x", "y"]}`. Empty matches every task. Other keys are rejected. |
-| `allow_sources` | if set, only sources matching one of these globs may be queried |
+| `allow_sources` | if set, only sources matching one of these globs may be queried; `[]` allows none |
 | `deny_sources` | sources matching any glob are never queried |
-| `allow_labels` | if set, an item must carry at least one matching label |
+| `allow_labels` | if set, an item must carry at least one matching label; `[]` allows none |
 | `deny_labels` | items carrying any matching label are denied |
 | `deny_patterns` | regexes; an item whose content matches is denied |
 | `redact_patterns` | regexes; matches are replaced with `[REDACTED]` in allowed items |

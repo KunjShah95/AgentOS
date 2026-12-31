@@ -292,3 +292,24 @@ def test_deny_labels_glob_matches_an_empty_label():
     eff = EffectivePolicy([ContextPolicy(name="p", deny_labels=["*"])])
     assert eff.evaluate(item(labels=[""])).allowed is False
     assert eff.evaluate(item()).allowed is True
+
+
+def test_explicit_empty_allow_list_allows_nothing():
+    no_sources = EffectivePolicy([ContextPolicy(name="p", allow_sources=[])])
+    assert no_sources.source_allowed("crm")[0] is False
+    assert no_sources.evaluate(item()).allowed is False
+    no_labels = EffectivePolicy([ContextPolicy(name="p", allow_labels=[])])
+    assert no_labels.evaluate(item(labels=["eng"])).allowed is False
+
+
+def test_omitted_allow_list_stays_open_after_a_round_trip():
+    policy = ContextPolicy.model_validate(ContextPolicy(name="p").model_dump())
+    assert EffectivePolicy([policy]).evaluate(item()).allowed is True
+
+
+@pytest.mark.parametrize("key", ["allow_sources", "allow_labels"])
+def test_load_policy_rejects_a_blank_allow_list(tmp_path, key):
+    path = tmp_path / "policy.yaml"
+    path.write_text(f"name: p\n{key}:\n", encoding="utf-8")
+    with pytest.raises(PolicyError, match=key):
+        load_policy(path)
