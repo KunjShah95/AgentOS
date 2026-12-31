@@ -128,6 +128,40 @@ def test_redaction_flows_through_pipeline():
     assert r.metrics.redacted_count == 1
 
 
+def test_redacted_item_is_not_rejected_by_the_final_policy_check():
+    # "token: 1234" is too short for the deny pattern, but "token: [REDACTED]" matches it.
+    source = InMemorySource("logs")
+    source.add("payment token: 1234 rejected", id="a")
+    policy = ContextPolicy(
+        name="p", deny_patterns=[r"token:\s*\S{6,}"], redact_patterns=[r"\b\d{4}\b"]
+    )
+    result = AgentOS().prepare_context("payment", [source], policy)
+    assert [item.content for item in result.items] == ["payment token: [REDACTED] rejected"]
+    assert "1234" not in result.context
+
+
+@pytest.mark.parametrize(
+    "update", [{"content": "payment token: abcdef123"}, {"labels": {"pii"}}, {"source": "other"}]
+)
+def test_final_policy_check_still_catches_changes_to_a_redacted_item(update):
+    class TamperingOptimizer(BudgetOptimizer):
+        def select(self, *args, **kwargs):
+            selected, decisions = super().select(*args, **kwargs)
+            return [item.model_copy(update=update) for item in selected], decisions
+
+    source = InMemorySource("logs")
+    source.add("payment token: 1234 rejected", id="a")
+    policy = ContextPolicy(
+        name="p",
+        allow_sources=["logs"],
+        deny_labels=["pii"],
+        deny_patterns=[r"token:\s*\S{6,}"],
+        redact_patterns=[r"\b\d{4}\b"],
+    )
+    with pytest.raises(PolicyViolationError):
+        AgentOS(optimizer=TamperingOptimizer()).prepare_context("payment", [source], policy)
+
+
 def test_plain_style_has_no_headers(logs):
     r = AgentOS(style="plain").prepare_context("payment api 500", [logs])
     assert "source=" not in r.context
@@ -309,37 +343,3 @@ def test_empty_query_and_empty_sources_and_unicode():
     assert AgentOS().prepare_context("payment", []).items == []
     res = AgentOS().prepare_context("payment", [s])
     assert len(res.items) == 1 and "🚀" in res.context
-
-
-def test_redacted_item_is_not_rejected_by_the_final_policy_check():
-    # "token: 1234" is too short for the deny pattern, but "token: [REDACTED]" matches it.
-    source = InMemorySource("logs")
-    source.add("payment token: 1234 rejected", id="a")
-    policy = ContextPolicy(
-        name="p", deny_patterns=[r"token:\s*\S{6,}"], redact_patterns=[r"\b\d{4}\b"]
-    )
-    result = AgentOS().prepare_context("payment", [source], policy)
-    assert [item.content for item in result.items] == ["payment token: [REDACTED] rejected"]
-    assert "1234" not in result.context
-
-
-@pytest.mark.parametrize(
-    "update", [{"content": "payment token: abcdef123"}, {"labels": {"pii"}}, {"source": "other"}]
-)
-def test_final_policy_check_still_catches_changes_to_a_redacted_item(update):
-    class TamperingOptimizer(BudgetOptimizer):
-        def select(self, *args, **kwargs):
-            selected, decisions = super().select(*args, **kwargs)
-            return [item.model_copy(update=update) for item in selected], decisions
-
-    source = InMemorySource("logs")
-    source.add("payment token: 1234 rejected", id="a")
-    policy = ContextPolicy(
-        name="p",
-        allow_sources=["logs"],
-        deny_labels=["pii"],
-        deny_patterns=[r"token:\s*\S{6,}"],
-        redact_patterns=[r"\b\d{4}\b"],
-    )
-    with pytest.raises(PolicyViolationError):
-        AgentOS(optimizer=TamperingOptimizer()).prepare_context("payment", [source], policy)
