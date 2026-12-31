@@ -286,3 +286,9 @@ def test_in_memory_source_rejects_a_string_for_labels():
     with pytest.raises(TypeError, match="labels"):
         source.add("jane payment", labels="pii")
     assert len(source) == 0
+
+
+def test_deny_labels_glob_matches_an_empty_label():
+    eff = EffectivePolicy([ContextPolicy(name="p", deny_labels=["*"])])
+    assert eff.evaluate(item(labels=[""])).allowed is False
+    assert eff.evaluate(item()).allowed is True

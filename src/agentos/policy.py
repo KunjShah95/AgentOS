@@ -222,7 +222,7 @@ class EffectivePolicy:
             hit = next(
                 (lbl for lbl in sorted(item.labels) if fnmatch.fnmatchcase(lbl, pattern)), None
             )
-            if hit:
+            if hit is not None:
                 deny(rule_name, f"label '{hit}' matches deny_labels '{pattern}'")
         for rule_name, patterns in self._allow_label_groups:
             if not any(fnmatch.fnmatchcase(lbl, pat) for lbl in item.labels for pat in patterns):
