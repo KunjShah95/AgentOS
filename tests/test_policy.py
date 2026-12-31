@@ -278,3 +278,11 @@ def test_no_match_deny_blocks_control_char_source_name():
     p = ContextPolicy(name="p", when={"task_type": "x"})
     eff = resolve_policy([p], "y", on_no_match="deny")
     assert eff.evaluate(item(source="\x00none")).allowed is False
+
+
+def test_in_memory_source_rejects_a_string_for_labels():
+    # set("pii") is {"p", "i"}, which deny_labels=["pii"] would not match.
+    source = InMemorySource("crm")
+    with pytest.raises(TypeError, match="labels"):
+        source.add("jane payment", labels="pii")
+    assert len(source) == 0

@@ -104,6 +104,8 @@ class InMemorySource(ContextSource):
         metadata: dict[str, Any] | None = None,
     ) -> ContextItem:
         """Add one document and return the stored item."""
+        if isinstance(labels, str):
+            raise TypeError("labels must be a collection of strings, not a single string")
         item = ContextItem(
             id=id or f"{self.name}-{len(self._items)}",
             content=content,
